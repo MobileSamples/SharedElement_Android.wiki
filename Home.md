@@ -65,7 +65,7 @@ So in our case in the activity_result.xml Layout Here below is the sample of Ima
 
 
 
-_**Note:- **As you can see we have declared the same transition name in ImageView  (Transition Name must be same as previous ImageView)_
+_**Note:- ** As you can see we have declared the same transition name in ImageView  (Transition Name must be same as previous ImageView)_
 
 ### Start an Activity with Shared Element
 
@@ -79,7 +79,7 @@ val intent = Intent(this, ResultActivity::class.java)
            
             startActivity(intent, options.toBundle())
 
-_**Note: **add transitionanimation using "ActivityOptionsCompat" and startActivity with "options"_
+_**Note: ** add transitionanimation using "ActivityOptionsCompat" and startActivity with "options"_
 
 **Credits:- The code was developed by our extremely talented developer Vimars.**
 
