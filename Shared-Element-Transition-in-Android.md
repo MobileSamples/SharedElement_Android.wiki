@@ -1,92 +1,177 @@
 ![Excellent Webworld Company Logo](https://eww-wp-new.s3.ap-south-1.amazonaws.com/wp-content/uploads/2021/10/21124036/Excellent-Webworld-logo-svg.jpg)
 
-# Overview
+# How to Develop A Foldable Expanding Cardview in iOS Mobile Applications?
 
-Shared Element Transition 
+The folding animation in iOS pierced its way through mobile app development. It became easy and comfortable for the users to consume information from the screen. It obviously is an easy way to shuffle through a series of digital containers with a few finger taps.
 
-Transitions that occur between different activities and  fragments which involve entry and exit of transitions. The entire view hierarchies are interdependent on each other. 
+Compatibility is another integral reason foldable card design in iOS became a popular choice in app development. The rectangular aesthetics of cards make the content on screen look super organized.
 
-Examples of such transitions are slide transition, fade transition, and explode transition.
+Two **characteristics** that make foldable layout an integral part of iOS mobile applications are:
+* Good design
+* Great usability
 
-* Explode - Moves views in or out from the center of the scene.
-* Slide - Moves views in or out from one of the edges of the scene.
-* Fade - Adds or removes a view from the scene by changing its opacity.
+## Language
+Swift
 
-
-
-![Alt Text](https://eww-wp-new.s3.ap-south-1.amazonaws.com/wp-content/uploads/2022/01/11124324/gif-04.gif)
-
-
+## Use Cases for such a Concept
+Booking apps (Rail, Flight, Bus, Movie, Appointment Errands, etc.) and Payment Gateways.
 
 ## Requirement
-Android 5.0 (API Level 21) & Above 
+Supported OS 13.0 to 15.0
 
-## Implementation of Shared Element Transition in Android
-Let’s study step by step how these can be seamlessly implemented in your application. 
+We bring to you a step-by-step guide to deploy the code stack for Foldable View in iOS mobile apps.
+Step
 
-### In Your Activity’s xml File
-Start your work by going to the activity_main.xlm file. Now create a layout with an Image view. Below is the coding for the file here its activity_main.xml
+### Step 1 - Creating a File & Getting Started With the Foldable Expanding Cardview in iOS App Development
+Take one Tableview and make a TableviewCell file. This will help in displaying the content in a tabular format.
 
-In your activity_main.xml File Create a Layout With imageview like below
+### Step 2 - Write the Basic Animation Code
+Now, add the following code in the View Controller TableviewCell file. This will help you in animating the graphics of the folding cell in iOS.
 
-        <ImageView
-            android:id="@+id/img_tajmahal"
-            android:layout_width="150dp"
-            android:layout_height="100dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="40dp"
-            android:scaleType="fitXY"
-            android:elevation="4dp"
-            android:src="@drawable/taj_mahal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:transitionName="@string/transition_name"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+    add configureDefaultState()
+    add createAnimationItemView()
+    add configureAnimationItems()
 
+**NOTE - **The above functions are for basic animation. There is a code stack for advanced animation later in the steps. 
 
-### A Common Transition Name for Both Screens
+### Step 3 - Level up Your Animation Game - Advanced Animation Code Stack
+This step will improve the animation quality, speed and will help in enhancing the overall UI. Delegate the below two functions in the View Controller TableviewCell file to move the graphics in an ultra-modern and advanced way.
 
-In ImageView declare  transition name (use any string) Like we mentioned above "android:transitionName="@string/transition_name"
+    add createAnimationView()
+    add addImageItemsToAnimationView() function
 
-_We have to use this same transition name in another activity/fragment's Imageview respectively ._
+### Step 4 - Logic - Unfolding the Cards To Display More Information
+In TableviewCell, add the below function to remove and unfold the image into the original small card format.
 
-### Open Activity 
+    removeImageItemsFromAnimationView() //To remove
+    @objc open func unfold(_ value: Bool, animated: Bool = true, completion: (() -> Void)? = nil) {
+    if animated {
+    value ? openAnimation(completion) : closeAnimation(completion)
+    } else {
+    foregroundView.alpha = value ? 0 : 1
+    containerView.alpha = value ? 1 : 0
+    }
+    }
+    
+    @objc open func isAnimating() -> Bool {
+    return animationView?.alpha == 1 ? true : false
+    }
 
-In order to go from activity 1 to activity 2, one requires coding for the transition to occur. Below are the codes that perform the same activity.
+    animationDuration() //use this method to set the duration of the animation.
+    openAnimation() //use this method to open or unfold the cardview with animation.
+    closeAnimation() //Use this method to close the cardview with animation.
 
-So in our case in the activity_result.xml Layout Here below is the sample of ImageView.
+### Step 5 - Control Folding Animation in iOS - Expression & Behavior Control
+This will help you in rotating the cardview’s direction. Create one swift file and all functions of RotatedView. The foldable card UX and UI in iOS apps depends on this step. It can make or break the experience of the user.
 
-            <ImageView
-                android:id="@+id/img_result"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="fitXY"
-                android:transitionName="@string/transition_name" />
+    extension RotatedView: CAAnimationDelegate {
 
+    //To rotate angle 
+    func rotatedX(_ angle: CGFloat) {
+    var allTransofrom = CATransform3DIdentity
+    let rotateTransform = CATransform3DMakeRotation(angle, 1, 0, 0)
+    allTransofrom = CATransform3DConcat(allTransofrom, rotateTransform)
+    allTransofrom = CATransform3DConcat(allTransofrom, transform3d())
+    self.layer.transform = allTransofrom
+    }
+    
+    //type of animation transform
+    func transform3d() -> CATransform3D {
+    var transform = CATransform3DIdentity
+    transform.m34 = 2.5 / -2000
+    return transform
+    }
+    
+    // folding animation
+    
+    func foldingAnimation(_ timing: String, from: CGFloat, to: CGFloat, duration: TimeInterval, delay: TimeInterval, hidden: Bool) {
+        
+    let rotateAnimation = CABasicAnimation(keyPath: Const.transformRotationX)
+    rotateAnimation.timingFunction = CAMediaTimingFunction(name: convertToCAMediaTimingFunctionName(timing))
+    rotateAnimation.fromValue = from
+    rotateAnimation.toValue = to
+    rotateAnimation.duration = duration
+    rotateAnimation.delegate = self
+    rotateAnimation.fillMode = CAMediaTimingFillMode.forwards
+    rotateAnimation.isRemovedOnCompletion = false
+    rotateAnimation.beginTime = CACurrentMediaTime() + delay
+        
+    self.hiddenAfterAnimation = hidden
+        
+    self.layer.add(rotateAnimation, forKey: Const.rotationX)
+    }
+    
+    //for starting animation
+    public func animationDidStart(_: CAAnimation) {
+    self.layer.shouldRasterize = true
+    self.alpha = 1
+    }
+    
+    //for stopping animation
+    public func animationDidStop(_: CAAnimation, finished _: Bool) {
+    if hiddenAfterAnimation {
+    self.alpha = 0
+    }
+    self.layer.removeAllAnimations()
+    self.layer.shouldRasterize = false
+    self.rotatedX(CGFloat(0))
+    }
+    }
 
+### Step 6 - Logic Implementation
+Just like scripted below, deploy the following code for the common Tableview method. In the same, add two more methods to fold and unfold cards.
 
-_Note:- As you can see we have declared the same transition name in ImageView  (Transition Name must be same as previous ImageView)_
+    func tableView(_: UITableView, willDisplay cell: UITableViewCell, for RowAt indexPath: IndexPath) {
+    guard case let cell as DemoCell = cell else {
+    return
+    }
+    cell.backgroundColor = .clear
+    if cellHeights[indexPath.row] == Const.closeCellHeight {
+    cell.unfold(false, animated: false, completion: nil)
+    } else {
+    cell.unfold(true, animated: false, completion: nil)
+    }
+    cell.number = indexPath.row
+    }
 
-### Start an Activity with Shared Element
+To open another cardview, this method will help you:
 
-To make screen transition animation between two activities,  get back to MainActivity.kt and set intent for going to ResultActivity
-  
-  
-`val intent = Intent(this, ResultActivity::class.java)`
-           
- `val options = ActivityOptionsCompat.makeSceneTransitionAnimation(`
-                
-`this, binding.imgGatewayofindia, getString(R.string.transition_name)`
-            `)`
-            
-`startActivity(intent, options.toBundle())`
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    let cell = tableView.cellForRow(at: indexPath) as! TblFoldingCell
 
+    if cell.isAnimating() {
+    return
+    }
 
-_Note: add transitionanimation using "ActivityOptionsCompat" and startActivity with "options"_
+    var duration = 0.0
+    let cellIsCollapsed = cellHeights[indexPath.row] == Const.closeCellHeight
+    if cellIsCollapsed {
+    cellHeights[indexPath.row] = Const.openCellHeight
+    cell.unfold(true, animated: true, completion: nil)
+    duration = 0.5
+    } else {
+    cellHeights[indexPath.row] = Const.closeCellHeight
+    cell.unfold(false, animated: true, completion: nil)
+    duration = 0.8
+    }
 
-**Credits:- The code was developed by our extremely talented developer Vimars.**
+    UIView.animate(withDuration: duration, delay: 0, options: .curveEaseOut, animations: { () -> Void in
+    tableView.beginUpdates()
+    tableView.endUpdates()
+    if cell.frame.maxY > tableView.frame.maxY {
+    tableView.scrollToRow(at: indexPath, at: UITableView.ScrollPosition.bottom, animated: true)
+    }
+    }, completion: nil)
+    }
+
+### Step 7 - Project is Ready!
+Everything is set up! You can run the project. Thank You! Hope this will help you!
+
+## Endnote - Concluding Foldable Expanding Cardview in iOS Mobile Apps
+We hope the above-mentioned card folding and unfolding code stack helps you to deploy the foldable card coneot in your app easily. 
+
+**Credits - Our experienced iOS developer Nishee developed this code.**
 
 
 ## Support
-If you have any questions, issues, or propositions, please create a new issue in this repository.
-If you any questions regarding <a href="https://www.excellentwebworld.com/android-application-development-services/?utm_source=github&utm_campaign=iphone-app-development">Android application development services</a> or want to <a href="https://www.excellentwebworld.com/hire-android-app-developers/?utm_source=github&utm_campaign=hire+android-developers">hire Android app developer</a>, then send an email to biz@excellentwebworld.com or fill out the form on the contact page
+If you have any questions, issues, or propositions, please create a new issue in this repository. Or, place an enquiry for [iPhone application development services](https://www.excellentwebworld.com/iphone-application-development-services/?utm_source=github&utm_campaign=iphone-app-development) and [hire iPhone app developers](https://www.excellentwebworld.com/hire-iphone-app-developers/?utm_source=github&utm_campaign=hire+iphone-developers) from Excellent Webworld. You can also send an email to biz@excellentwebworld.com or fill out the form on the contact page for our business development team to reach you out!
